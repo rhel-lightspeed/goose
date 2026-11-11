@@ -1,5 +1,5 @@
---- a/vendor/openssl-0.10.81/src/ssl/connector.rs
-+++ b/vendor/openssl-0.10.81/src/ssl/connector.rs
+--- a/vendor/openssl-0.10.82/src/ssl/connector.rs
++++ b/vendor/openssl-0.10.82/src/ssl/connector.rs
 @@ -71,9 +71,7 @@ impl SslConnector {
      pub fn builder(method: SslMethod) -> Result<SslConnectorBuilder, ErrorStack> {
          let mut ctx = ctx(method)?;
@@ -9,5 +9,5 @@
 -        )?;
 +        ctx.set_cipher_list("PROFILE=SYSTEM")?;
          setup_verify(&mut ctx);
-
+ 
          Ok(SslConnectorBuilder(ctx))

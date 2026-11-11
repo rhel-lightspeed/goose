@@ -1,34 +1,6 @@
---- a/vendor/zstd-sys-2.0.16+zstd.1.5.7/Cargo.toml
-+++ b/vendor/zstd-sys-2.0.16+zstd.1.5.7/Cargo.toml
-@@ -60,6 +60,7 @@
-     "legacy",
-     "zdict_builder",
-     "bindgen",
-+    "pkg-config",
- ]
- experimental = []
- fat-lto = []
---- a/vendor/zstd-safe-7.2.4/Cargo.toml
-+++ b/vendor/zstd-safe-7.2.4/Cargo.toml
-@@ -53,6 +53,7 @@
-     "legacy",
-     "arrays",
-     "zdict_builder",
-+    "pkg-config",
- ]
- doc-cfg = []
- experimental = ["zstd-sys/experimental"]
-@@ -74,6 +75,7 @@
- [dependencies.zstd-sys]
- version = "2.0.15"
- default-features = false
-+features = ["pkg-config"]
- 
- [lints.rust]
- non_upper_case_globals = "allow"
---- a/vendor/zstd-0.13.3/Cargo.toml
-+++ b/vendor/zstd-0.13.3/Cargo.toml
-@@ -59,6 +59,7 @@
+--- a/vendor/zstd-0.14.4/Cargo.toml
++++ b/vendor/zstd-0.14.4/Cargo.toml
+@@ -58,6 +58,7 @@ default = [
      "legacy",
      "arrays",
      "zdict_builder",
@@ -36,12 +8,40 @@
  ]
  doc-cfg = []
  experimental = ["zstd-safe/experimental"]
-@@ -107,7 +108,7 @@
+@@ -141,7 +142,7 @@ path = "tests/with_rust_allocator_stream.rs"
  
  [dependencies.zstd-safe]
- version = "7.1.0"
+ version = "8.3.0"
 -features = ["std"]
 +features = ["std", "pkg-config"]
  default-features = false
  
  [dev-dependencies.clap]
+--- a/vendor/zstd-safe-8.3.0/Cargo.toml
++++ b/vendor/zstd-safe-8.3.0/Cargo.toml
+@@ -55,6 +55,7 @@ default = [
+     "legacy",
+     "arrays",
+     "zdict_builder",
++    "pkg-config",
+ ]
+ doc-cfg = []
+ experimental = ["zstd-sys/experimental"]
+@@ -94,6 +95,7 @@ path = "tests/with_rust_allocator_one_shot.rs"
+ [dependencies.zstd-sys]
+ version = "2.1.3"
+ default-features = false
++features = ["pkg-config"]
+ 
+ [lints.rust]
+ non_upper_case_globals = "allow"
+--- a/vendor/zstd-sys-2.1.3+zstd.1.5.7/Cargo.toml
++++ b/vendor/zstd-sys-2.1.3+zstd.1.5.7/Cargo.toml
+@@ -66,6 +66,7 @@ debug = []
+ default = [
+     "legacy",
+     "zdict_builder",
++    "pkg-config",
+ ]
+ experimental = []
+ fat-lto = []

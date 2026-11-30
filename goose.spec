@@ -465,6 +465,15 @@ faster and focus on innovation.}
 %setup -q -n %{name}-v%{version} -a1
 %autopatch -p1 -M 799
 
+# RSPEED-3894: the bundled mermaid.min.js (KaTeX regex) contains a literal
+# U+202A code point — a minifier artifact of an escaped regex range endpoint
+# (\u202a-퟿ in upstream KaTeX src/Lexer.js). It is a false positive for
+# Trojan Source (CVE-2021-42574), but rpminspect's unicode inspection flags
+# it on environments where libmagic classifies the file as text/plain.
+# Rewrite the literal as an escape — semantically identical for JS — so no
+# forbidden code point remains in any source file.
+perl -CSD -pi -e 's/\x{202A}/\\u202a/g' crates/goose-mcp/src/autovisualiser/templates/assets/mermaid.min.js
+
 # Patch 0100 strips ring's pre-generated ASM objects from build.rs but cannot
 # patch .cargo-checksum.json reliably because its content varies depending on
 # which cargo-vendor-filterer version/fork generated the vendor tarball.

@@ -35,8 +35,7 @@ actions:
 
 _:
   pr_targets: &pr_targets
-    # NOTE: Fedora 43 is set to be retired in Dec 6th.
-    fedora-43-x86_64: {}
+    # NOTE: Fedora 44 is set to be retired around June 2027.
     fedora-44-x86_64: {}
     fedora-45-x86_64: {}
     fedora-rawhide-x86_64: {}
@@ -47,10 +46,6 @@ _:
 
   targets: &targets
     <<: *pr_targets
-    fedora-43-aarch64: {}
-    fedora-43-ppc64le: {}
-    fedora-43-s390x: {}
-
     fedora-44-aarch64: {}
     fedora-44-ppc64le: {}
     fedora-44-s390x: {}
@@ -136,9 +131,6 @@ jobs:
     identifier: goose-tests-fedora
     tmt_plan: "/plans"
     targets:
-      fedora-43-x86_64:
-        distros:
-          - Fedora-43
       fedora-44-x86_64:
         distros:
           - Fedora-44

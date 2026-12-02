@@ -111,11 +111,9 @@ jobs:
       # We rarely see issues on other architectures, we only run them on a weekly basis inside the "rhel-lightspeed/enhanced-shell/goose-tests" repository as a scheduled pipeline.
       rhel-10-x86_64:
         distros:
-          - RHEL-10.2-Nightly
           - RHEL-10.3-Nightly
       rhel-9-x86_64:
         distros:
-          - RHEL-9.8.0-Nightly
           - RHEL-9.9.0-Nightly
     tf_extra_params: &tf_extra_params
       environments:

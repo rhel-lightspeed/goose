@@ -120,11 +120,15 @@ workspace `Cargo.toml` instead — keeping the scope controlled via build
 flags (rather than a Cargo.toml patch) is easier to review and re-derive
 across version bumps.
 
-`--ignore-rust-version` skips cargo's pre-flight MSRV check, since goose can
-declare a `rust-version` newer than what RHEL/EPEL's Rust Toolset currently
-ships. It only helps if the code doesn't actually use a post-toolset
-compiler feature — verify with a real build after every version bump, don't
-assume it's still needed/sufficient.
+**MSRV check:** on every version bump, compare upstream's workspace
+`rust-version` (and the highest `rust-version` of any crate in the
+goose-cli build graph) against the Rust shipped on every build target —
+RHEL 9/10 `rust-toolset` and the oldest supported Fedora. As of goose
+1.61.1 the MSRV is 1.95.0, RHEL 9/10 ship 1.97 and Fedora 45 ships 1.100,
+so no workaround is needed. If upstream ever requires a newer Rust than a
+target ships, stop and raise it with the user: `--ignore-rust-version`
+only skips cargo's pre-flight check and cannot make an older rustc compile
+code that uses newer language features.
 
 Since both `%cargo_build` and `%cargo_test` need the exact same flags, they
 are stored once in `%{goose_cargo_flags}` (defined near the top of the spec,
@@ -132,7 +136,7 @@ next to `%{downstream_features}`) instead of being duplicated at each call
 site, so they can't drift out of sync:
 
 ```
-%global goose_cargo_flags -n -f "%{downstream_features}" -- --package goose-cli --ignore-rust-version
+%global goose_cargo_flags %{default_cargo_flags} -- --package goose-cli
 ```
 
 > **Escaping gotcha:** RPM expands `%word` patterns even inside `#` comment
@@ -152,8 +156,7 @@ site, so they can't drift out of sync:
 
 `%cargo_test` reuses the same flags, then appends its own `-- ${skip-}`
 separator for the test-harness skip args (`%{goose_cargo_flags}` already has
-its own `--` to get `--package`/`--ignore-rust-version` past the macro's
-getopt parsing):
+its own `--` to get `--package` past the macro's getopt parsing):
 
 ```
 %cargo_test %{goose_cargo_flags} -- ${skip-}

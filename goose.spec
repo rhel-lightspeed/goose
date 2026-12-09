@@ -84,6 +84,13 @@ Source99:       generate-vendor-tarball.sh
 # inform what has changed from version to version. It has no practical effect
 # other than just being here to facilitate `fedpkg/rhpkg import` in the downstream.
 Source100:      changelog
+# Per-package rpminspect overrides, read by the Fedora CI rpminspect job from
+# the root of the dist-git checkout. It has no effect on the build; it is a
+# Source so that `fedpkg/rhpkg import` carries it downstream. Without this,
+# import would not only skip the file, it would `git rm` it: pyrpkg deletes
+# every tracked file absent from the SRPM unless it matches its reserved list
+# (README.md, gating.yaml, tests/*, *.rpmlintrc, .fmf/*, *.fmf, changelog).
+Source101:      rpminspect.yaml
 
 ## Dependency patches (1-19)
 #

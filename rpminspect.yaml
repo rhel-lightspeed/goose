@@ -1,0 +1,59 @@
+---
+# rpminspect overrides for the goose package.
+#
+# rpminspect reads this file from the current working directory, which for the
+# Fedora CI rpminspect job is the dist-git checkout. It is read last, after the
+# vendor profile (rpminspect-data-fedora / rpminspect-data-redhat), and affects
+# only the keys set here.
+#
+# It reaches dist-git as Source101 in goose.spec, so that `fedpkg/rhpkg import`
+# carries it over. Do not drop that Source tag: pyrpkg deletes tracked files
+# that are absent from the imported SRPM.
+
+unicode:
+    # RSPEED-3894: the bundled asset
+    # crates/goose-mcp/src/autovisualiser/templates/assets/mermaid.min.js
+    # carries one literal U+202A (LEFT-TO-RIGHT EMBEDDING).
+    #
+    # It is a minifier artifact, not a Trojan Source (CVE-2021-42574) attack.
+    # The mermaid bundle un-escaped the \u202a that KaTeX writes in
+    # src/Lexer.ts, where it is the lower endpoint of a character-class range.
+    # The code point sits inside a double-quoted JavaScript string that is
+    # later handed to new RegExp(), and it is an unterminated LRE in a run of
+    # all-LTR text, so no reordering of any source text is observable.
+    #
+    # Two load-bearing facts about why the fix has to live here:
+    #
+    #   1. Sanitising the file during the build cannot work. On rpm >= 4.20
+    #      rpminspect fails to run %prep -- the generated scriptlet sources
+    #      %{_builddir}/rpmbuild.env, which rpminspect never creates -- and
+    #      silently falls back to unpacking the pristine Source0 tarball.
+    #      %prep commands and patch files are both invisible to this
+    #      inspection. Verified on Fedora 42, 43 and 45.
+    #
+    #   2. The inspection only looks at files whose libmagic MIME type starts
+    #      with "text/", so whether it fires at all depends on the libmagic
+    #      version of the host. Fedora 44 and 45 (libmagic 5.48, which reports
+    #      text/javascript per RFC 9239) flag it; RHEL 9 (5.39,
+    #      application/octet-stream) does not.
+    #
+    # `ignore` is the narrowest knob a per-package config has. Narrowing
+    # unicode.forbidden_codepoints is impossible: rpminspect's list keys only
+    # append, so a package file cannot remove a vendor default. A narrower
+    # mechanism does exist -- a unicode=INFORM security rule, which still
+    # reports the finding but does not fail -- but it lives in
+    # rpminspect-data-fedora and is not reachable from here.
+    #
+    # The pattern is matched with fnmatch(3) against the path inside the
+    # unpacked source tree, so it is pinned to the real upstream location: a
+    # mermaid.min.js appearing anywhere else, including inside the vendor
+    # tarball that rpminspect also unpacks, is still inspected. On top of that,
+    # generate-vendor-tarball.sh asserts on every build that this file is the
+    # only one in the source tree carrying a forbidden code point, and fails
+    # the build if that stops being true -- so this exclusion cannot quietly
+    # become cover for a real attack.
+    #
+    # Drop this override once the asset ships without the literal code point.
+    # The durable fix belongs upstream, in mermaid-js/mermaid's bundler output.
+    ignore:
+        - 'goose-v*/crates/goose-mcp/src/autovisualiser/templates/assets/mermaid.min.js'

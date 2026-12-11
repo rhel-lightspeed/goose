@@ -12,6 +12,7 @@ Fedora packaging guidelines and a Fedora package review (BZ#2428704).
 ```
 goose.spec                 # RPM spec file
 generate-vendor-tarball.sh # Script to produce the vendored crate tarball
+rpminspect.yaml            # Per-package rpminspect overrides (Source101)
 0000-*.patch               # Dependency patches (Cargo.toml modifications)
 0001-*.patch               # ...
 0100-*.patch               # Vendor-targeting patches (applied from source root)

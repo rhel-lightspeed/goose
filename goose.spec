@@ -464,9 +464,9 @@ tasks with precision.
 
 Designed for maximum flexibility, goose works with any LLM and supports
 multi-model configuration to optimize performance and cost, seamlessly
-integrates with MCP servers, and is available as both a desktop app as well as
-CLI - making it the ultimate AI assistant for developers who want to move
-faster and focus on innovation.}
+integrates with MCP servers, and is available as a CLI - making it the
+ultimate AI assistant for developers who want to move faster and focus on
+innovation.}
 
 %description    %{_description}
 

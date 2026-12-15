@@ -162,6 +162,64 @@ echo "[+] Tarball verified, extracting..."
 # We remove vendor folder to avoid conflicts with ``cargo vendor-filterer`
 rm -rf "$GOOSE_SOURCE" && run tar -xzf "$GOOSE_SOURCE_TARBALL" --exclude "${GOOSE_SOURCE}/vendor"
 
+echo "[+] Auditing the source tree for bidirectional control characters..."
+# RSPEED-3894: rpminspect's unicode inspection rejects any of U+202A-U+202E or
+# U+2066-U+2069 (the Trojan Source code points, CVE-2021-42574) found in a text
+# source file of the SRPM. Exactly one file in the upstream tree carries one:
+# the bundled mermaid.min.js, whose literal U+202A is a minifier artifact of an
+# escaped KaTeX character-class endpoint. rpminspect.yaml excludes that single
+# path, which would otherwise be a permanent blind spot at exactly the kind of
+# file a supply-chain attack targets. This audit keeps the exclusion honest: it
+# fails the build if any other file acquires one of these code points, and
+# tells us to drop the exclusion if upstream ever ships the asset clean.
+BIDI_ALLOWED="${GOOSE_SOURCE}/crates/goose-mcp/src/autovisualiser/templates/assets/mermaid.min.js"
+BIDI_UNEXPECTED=()
+BIDI_ALLOWED_SEEN=0
+while IFS= read -r bidi_file; do
+    # Only text files matter: rpminspect's unicode inspection skips anything
+    # whose libmagic MIME type does not start with "text/". In v1.45.0, 73 of
+    # the 74 byte-level hits are images and videos under documentation/ that
+    # contain these sequences by coincidence. A NUL byte early in the file is
+    # a dependency-free binary marker, and a file carrying one is not text to
+    # libmagic either.
+    bidi_head=$(LC_ALL=C head -c 8192 "$bidi_file" | wc -c)
+    bidi_text=$(LC_ALL=C head -c 8192 "$bidi_file" | tr -d '\000' | wc -c)
+    if [ "$bidi_head" -ne "$bidi_text" ]; then
+        continue
+    fi
+    if [ "$bidi_file" = "$BIDI_ALLOWED" ]; then
+        BIDI_ALLOWED_SEEN=1
+    else
+        BIDI_UNEXPECTED+=("$bidi_file")
+    fi
+done < <(
+    LC_ALL=C grep -rl \
+        -e $'\xe2\x80\xaa' -e $'\xe2\x80\xab' -e $'\xe2\x80\xac' \
+        -e $'\xe2\x80\xad' -e $'\xe2\x80\xae' -e $'\xe2\x81\xa6' \
+        -e $'\xe2\x81\xa7' -e $'\xe2\x81\xa8' -e $'\xe2\x81\xa9' \
+        "$GOOSE_SOURCE" 2>/dev/null | sort
+)
+
+if [ ${#BIDI_UNEXPECTED[@]} -gt 0 ]; then
+    echo "[-] ERROR: unexpected bidirectional control character(s) in the source tree:"
+    printf '[-]   %s\n' "${BIDI_UNEXPECTED[@]}"
+    echo "[-]        Only ${BIDI_ALLOWED#"${GOOSE_SOURCE}/"} is known to carry one."
+    echo "[-]        Inspect each file before continuing -- these code points can"
+    echo "[-]        reorder how source text is displayed (CVE-2021-42574). If the"
+    echo "[-]        new occurrences are benign, extend the ignore list in"
+    echo "[-]        rpminspect.yaml and the allowlist above in the same commit."
+    exit 1
+fi
+
+if [ "$BIDI_ALLOWED_SEEN" -eq 0 ]; then
+    echo "[!] WARNING: no bidirectional control character in any text source file."
+    echo "[!]          Upstream appears to have fixed ${BIDI_ALLOWED#"${GOOSE_SOURCE}/"}."
+    echo "[!]          Drop the unicode.ignore override from rpminspect.yaml and"
+    echo "[!]          this audit's allowlist entry."
+else
+    echo "[+] Audit clean: the one known U+202A is where it is expected."
+fi
+
 echo "[+] Applying patches..."
 pushd "$GOOSE_SOURCE" >/dev/null
 for patch in "${PATCHES[@]}"; do

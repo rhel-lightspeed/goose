@@ -74,6 +74,24 @@ reviews:
         - License text matches the SPDX identifier claimed in the spec file
         - The license file corresponds to a Provides: bundled() entry in the spec
 
+    - path: "rpminspect.yaml"
+      instructions: |
+        Per-package rpminspect overrides, read by the Fedora CI rpminspect job
+        from the root of the dist-git checkout. It reaches dist-git as a Source
+        tag in goose.spec, because pyrpkg deletes tracked files absent from the
+        imported SRPM. Review for:
+        - Every override is justified in a comment that says why the finding is
+          a false positive, and names the condition for removing the override
+        - List keys (ignore, excluded_mime_types, forbidden_codepoints) only
+          append to the vendor profile; scalar keys (exclude) replace it
+        - Exclusions are pinned to a specific path, never a bare basename, so
+          the same filename elsewhere in the source or vendor tree is still
+          inspected
+        - The file itself stays ASCII-only: it ships inside the SRPM, so
+          rpminspect inspects it like any other text source file
+        - Any path exclusion is paired with a build-time assertion in
+          generate-vendor-tarball.sh, so it cannot become a silent blind spot
+
     - path: "Makefile"
       instructions: |
         This Makefile automates RPM build workflows (copr builds, srpm generation,

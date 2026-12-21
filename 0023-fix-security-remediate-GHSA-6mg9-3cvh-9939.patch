@@ -1,0 +1,44 @@
+From 688bde85d095cc8cf9d923c228f25ca0dbb40158 Mon Sep 17 00:00:00 2001
+From: thepetk <thepetk@gmail.com>
+Date: Mon, 21 Dec 2026 14:46:19 +0000
+Subject: [PATCH] fix(security): remediate GHSA-6mg9-3cvh-9939 (#12537)
+
+Backport of upstream commit 3fbea00fd44f6496ee4afe2b8b2897c3c95d63e9 (code only).
+
+Co-authored-by: Sandiyo Christan <55909152+sandiyochristan@users.noreply.github.com>
+Signed-off-by: thepetk <thepetk@gmail.com>
+---
+ crates/goose-cli/src/commands/review/handler.rs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/crates/goose-cli/src/commands/review/handler.rs b/crates/goose-cli/src/commands/review/handler.rs
+index 32d579c..4d1e0ba 100644
+--- a/crates/goose-cli/src/commands/review/handler.rs
++++ b/crates/goose-cli/src/commands/review/handler.rs
+@@ -341,7 +341,7 @@ fn review_git_command(repo_root: &Path) -> Command {
+
+ fn touched_files(repo_root: &Path, range: Option<&str>, files: &[String]) -> Result<Vec<String>> {
+     let mut cmd = review_git_command(repo_root);
+-    cmd.arg("diff").arg("--name-only");
++    cmd.arg("diff").arg("--no-ext-diff").arg("--name-only");
+     match range {
+         Some(r) => {
+             cmd.arg(r);
+@@ -372,7 +372,7 @@ fn touched_files(repo_root: &Path, range: Option<&str>, files: &[String]) -> Res
+
+ fn collect_diff(repo_root: &Path, range: Option<&str>, files: &[String]) -> Result<String> {
+     let mut cmd = review_git_command(repo_root);
+-    cmd.arg("diff");
++    cmd.arg("diff").arg("--no-ext-diff");
+     match range {
+         Some(r) => {
+             cmd.arg(r);
+@@ -396,7 +396,7 @@ fn collect_diff(repo_root: &Path, range: Option<&str>, files: &[String]) -> Resu
+
+ fn collect_diff_stat(repo_root: &Path, range: Option<&str>, files: &[String]) -> Result<String> {
+     let mut cmd = review_git_command(repo_root);
+-    cmd.arg("diff").arg("--stat");
++    cmd.arg("diff").arg("--no-ext-diff").arg("--stat");
+     match range {
+         Some(r) => {
+             cmd.arg(r);

@@ -133,6 +133,11 @@ Patch21:         0021-Update-snapshot-test-without-codemode-instructions.patch
 # making shell history recording opt-in. Based on upstream PR #13051 but carried
 # downstream until it lands in a release.
 Patch22:         0022-Add-dangerous-include-history.patch
+# Security fix (GHSA-6mg9-3cvh-9939): pass --no-ext-diff to the git diff calls
+# in `goose review` so a repository-configured diff.external command is not
+# executed. Backport of upstream PR #12537 (code only); included upstream from
+# 1.53 onwards, drop on rebase to >= 1.53.
+Patch23:         0023-fix-security-remediate-GHSA-6mg9-3cvh-9939.patch
 
 ## Downstream only patches (100-799)
 #

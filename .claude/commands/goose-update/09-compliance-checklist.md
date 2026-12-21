@@ -35,7 +35,10 @@ where `--package <pkg>` is a real cargo flag.
 `%cargo_build`/`%cargo_test` share these flags via `%{goose_cargo_flags}`
 (defined once near `%{downstream_features}`) instead of duplicating them at
 each call site.
-- [ ] `%global goose_cargo_flags` is defined as `-n -f "%{downstream_features}" -- --package goose-cli --ignore-rust-version`
+- [ ] `%global default_cargo_flags` is defined as `-n -f "%{downstream_features}"`
+  and `%global goose_cargo_flags` as `%{default_cargo_flags} -- --package goose-cli`
+- [ ] Upstream `rust-version` is satisfied by the Rust on every build target
+  (RHEL 9/10 `rust-toolset`, oldest supported Fedora); no `--ignore-rust-version`
 - [ ] `%cargo_build` carries `%{goose_cargo_flags}`
 - [ ] `%cargo_test` carries `%{goose_cargo_flags}` (before the second `-- ${skip-}` separator)
 - [ ] `cargo vendor-filterer` in `generate-vendor-tarball.sh` carries the same `-n -f` flags
